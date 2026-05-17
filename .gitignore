@@ -1,0 +1,84 @@
+# ==============================================================================
+# 🌐 Self-Healing RAG Pipeline: Root GitIgnore configuration
+# ==============================================================================
+
+# --- Python Environment & Dependency Caching ---
+backend/venv/
+backend/.venv/
+venv/
+.venv/
+env/
+.env/
+ENV/
+bin/
+lib/
+include/
+pip-log.txt
+pip-delete-this-directory.txt
+*.pyc
+*.pyo
+*.pyd
+__pycache__/
+.pytest_cache/
+backend/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.noseids
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+
+# --- Javascript / Next.js Dependencies & Builds ---
+frontend/node_modules/
+node_modules/
+frontend/.next/
+.next/
+frontend/out/
+out/
+frontend/build/
+build/
+.yarn/
+.pnpm-store/
+frontend/.pnpm-debug.log*
+.eslintcache
+.npm
+yarn-debug.log*
+yarn-error.log*
+npm-debug.log*
+pnpm-debug.log*
+
+# --- Environment Configurations & Secrets (CRITICAL) ---
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+backend/.env
+frontend/.env
+docker-compose.override.yml
+
+# --- Databases & Vector Store Local Storages ---
+postgres_data/
+redis_data/
+qdrant_data/
+*.db
+*.sqlite
+*.sqlite3
+
+# --- IDEs, Editors & OS Files ---
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini

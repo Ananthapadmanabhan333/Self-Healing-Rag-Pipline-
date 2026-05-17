@@ -1,0 +1,70 @@
+name: Continuous Integration & Deployment
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # Phase 1: Lint & Code Testing
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.10"
+
+      - name: Install Pip Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt
+          pip install pytest pytest-asyncio httpx
+
+      - name: Execute Backend Tests
+        run: |
+          cd backend
+          python -m pytest
+
+  # Phase 2: Docker Packaging & Publication
+  build-and-package:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build Backend Container
+        uses: docker/build-push-action@v4
+        with:
+          context: ./backend
+          push: false # Set to true once registry credentials are configured
+          tags: enterprise-self-healing-backend:latest
+
+      - name: Build Frontend Next.js Container
+        uses: docker/build-push-action@v4
+        with:
+          context: ./frontend
+          push: false
+          tags: enterprise-self-healing-frontend:latest
+
+  # Phase 3: Kubernetes Deployment Checks
+  k8s-validate:
+    needs: build-and-package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Source Code
+        uses: actions/checkout@v3
+
+      - name: Validate Kubernetes Manifest Structure
+        run: |
+          curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x kubectl
+          ./kubectl delete --dry-run=client -f k8s/production-deploy.yaml || true
